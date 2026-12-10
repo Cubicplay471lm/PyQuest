@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PyQuest — Learn Python</title>
-<script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+
 <style>
 :root{
 --bg:#fff;--surface:#f7f6f2;--ink:#514b43;
@@ -449,7 +449,211 @@ chapters.forEach((chapter,c)=>{
   const v=variants[j-10];
   levels.push({
    id,title:v[0]+" · "+(j-9),chapter:c,
-   explain:v[1],example:v[2],walk:v[3],
-   task:v[4],starter:v[5],expected:v[6],hint:v[7]
- })();
+ 
+  explain:v[1],example:v[2],walk:v[3],
+  task:v[4],starter:v[5],expected:v[6],hint:v[7]
+  });
+ }
+});
+ 
+// ---------- PyQuest application ----------
+const $ = id => document.getElementById(id);
+let current = 1;
+let pyodide = null;
+let attempts = 0;
+let successes = 0;
+let progressData = JSON.parse(localStorage.getItem('pyquest-progress') || '{"done":[],"xp":0,"errors":0,"streak":0,"attempts":0,"successes":0}');
+if (!Array.isArray(progressData.done)) progressData.done = [];
+
+function saveProgress(){
+ localStorage.setItem('pyquest-progress', JSON.stringify(progressData));
+ renderStats();
+}
+function nextLevel(){
+ const first = levels.find(x => !progressData.done.includes(x.id));
+ return first ? first.id : 1;
+}
+function page(name){
+ document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+ const target = $(name);
+ if(target) target.classList.add('active');
+ document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));
+ const nav = [...document.querySelectorAll('.nav')].find(x=>x.getAttribute('onclick')?.includes("'"+name+"'"));
+ if(nav) nav.classList.add('active');
+ $('breadcrumb').textContent = 'PyQuest / ' + ({home:'Главная',course:'Все уровни',sandbox:'Sandbox',stats:'Статистика',achievements:'Достижения',reference:'Python Reference',lesson:'Урок'}[name] || name);
+ if(name==='course') renderLevels();
+ if(name==='stats') renderStats();
+}
+function openLesson(id){
+ const item=levels.find(x=>x.id===id);
+ if(!item) return;
+ current=id;
+ page('lesson');
+ $('lessonChapter').textContent=chapters[item.chapter]+' · УРОВЕНЬ '+item.id;
+ $('lessonTitle').textContent=item.title;
+ $('lessonIntro').textContent='Уровень '+item.id+' из '+levels.length;
+ $('theory').textContent=item.explain;
+ $('example').textContent=item.example;
+ $('walkthrough').textContent=item.walk;
+ $('task').textContent=item.task;
+ $('hint').textContent=item.hint;
+ $('hint').style.display='none';
+ $('editor').value=item.starter;
+ $('output').textContent='Здесь появится результат.';
+ $('feedback').className='feedback';
+ $('feedback').textContent='';
+ $('nextBtn').disabled=!progressData.done.includes(id);
+}
+function showHint(){ $('hint').style.display='block'; }
+function resetCode(){const item=levels.find(x=>x.id===current); if(item) $('editor').value=item.starter;}
+function clearCode(){ $('editor').value=''; }
+function normalize(s){return String(s).replace(/\r/g,'').trim().replace(/[ \t]+/g,' ');}
+async function executePython(code,inputText=''){
+ if(!pyodide) throw new Error('Интерпретатор Python ещё загружается. Подожди завершения загрузки.');
+ pyodide.globals.set('user_code',code);
+ pyodide.globals.set('user_input',inputText);
+ const wrapper = `
+import sys, io, traceback
+_oldout, _olderr, _oldin = sys.stdout, sys.stderr, sys.stdin
+_capture, _errors = io.StringIO(), io.StringIO()
+sys.stdout, sys.stderr = _capture, _errors
+sys.stdin = io.StringIO(user_input)
+try:
+    exec(compile(user_code, "<PyQuest>", "exec"), {"__name__": "__main__"})
+except BaseException:
+    traceback.print_exc(file=_errors)
+finally:
+    sys.stdout, sys.stderr, sys.stdin = _oldout, _olderr, _oldin
+(_capture.getvalue(), _errors.getvalue())
+`;
+ const result=await pyodide.runPythonAsync(wrapper);
+ const output=result.toJs();
+ result.destroy();
+ return {stdout:output[0],stderr:output[1]};
+}
+async function runCode(){
+ $('output').textContent='Выполняем Python...';
+ $('feedback').className='feedback';
+ try{
+  const r=await executePython($('editor').value);
+  $('output').textContent=r.stdout+(r.stderr?'\n'+r.stderr:'') || (r.stderr?'':'Программа выполнена без вывода.');
+  if(r.stderr) showFeedback('bad','В программе возникла ошибка. Проверь код и попробуй ещё раз.');
+ }catch(e){$('output').textContent=String(e);showFeedback('bad','Не удалось выполнить программу.');}
+}
+async function checkCode(){
+ attempts++; progressData.attempts=(progressData.attempts||0)+1;
+ $('output').textContent='Проверяем решение...';
+ try{
+  const r=await executePython($('editor').value);
+  $('output').textContent=r.stdout+(r.stderr?'\n'+r.stderr:'') || 'Нет вывода.';
+  const item=levels.find(x=>x.id===current);
+  const ok=!r.stderr && normalize(r.stdout)===normalize(item.expected);
+  if(ok){
+   successes++; progressData.successes=(progressData.successes||0)+1;
+   if(!progressData.done.includes(current)){progressData.done.push(current);progressData.xp+=10;}
+   $('nextBtn').disabled=false;
+   showFeedback('good','Отлично! Ответ правильный. +10 XP');
+  }else{
+   progressData.errors=(progressData.errors||0)+1;
+   showFeedback('bad',r.stderr?'В коде есть ошибка Python. Исправь её и попробуй снова.':'Пока неверно. Сравни вывод с ожидаемым результатом и попробуй ещё раз.');
+  }
+  saveProgress();
+ }catch(e){$('output').textContent=String(e);progressData.errors=(progressData.errors||0)+1;saveProgress();showFeedback('bad','Не удалось проверить решение.');}
+}
+function showFeedback(kind,message){$('feedback').className='feedback '+kind;$('feedback').textContent=message;}
+async function runSandbox(){
+ $('sandboxOutput').textContent='Выполняем Python...';
+ try{
+  const r=await executePython($('sandboxEditor').value,$('sandboxInput').value);
+  $('sandboxOutput').textContent=r.stdout+(r.stderr?'\n'+r.stderr:'') || 'Программа выполнена без вывода.';
+ }catch(e){$('sandboxOutput').textContent=String(e);}
+}
+function renderStats(){
+ const done=progressData.done.length, xp=progressData.xp||0;
+ $('done').textContent=done+'/'+levels.length;
+ $('xp').textContent=xp;
+ $('errors').textContent=progressData.errors||0;
+ $('streak').textContent=progressData.streak||0;
+ $('topXP').textContent=xp;
+ $('topStreak').textContent=progressData.streak||0;
+ $('progress').style.width=(done/levels.length*100)+'%';
+ $('sDone').textContent=done;$('sXP').textContent=xp;
+ $('sAttempts').textContent=progressData.attempts||0;
+ $('sAccuracy').textContent=progressData.attempts?Math.round((progressData.successes||0)/progressData.attempts*100)+'%':'—';
+ const upcoming=levels.find(x=>!progressData.done.includes(x.id));
+ $('resumeTitle').textContent=upcoming?upcoming.title:'Все уровни пройдены!';
+ $('resumeText').textContent=upcoming?'Уровень '+upcoming.id+' · '+chapters[upcoming.chapter]:'Поздравляем! Ты завершил курс.';
+}
+function renderLevels(){
+ const query=($('search')?.value||'').toLowerCase();
+ $('levelList').innerHTML='';
+ chapters.forEach((name,c)=>{
+  const items=levels.filter(x=>x.chapter===c && (x.title+' '+x.task).toLowerCase().includes(query));
+  if(!items.length)return;
+  const heading=document.createElement('h2');heading.textContent=name;$('levelList').appendChild(heading);
+  const list=document.createElement('div');list.className='list';
+  items.forEach(item=>{
+   const b=document.createElement('button');b.className='level';
+   const title=document.createElement('span');title.textContent=item.id+'. '+item.title;
+   const status=document.createElement('span');status.className='badge'+(progressData.done.includes(item.id)?' done':'');status.textContent=progressData.done.includes(item.id)?'Пройдено':'Открыть →';
+   b.append(title,status);b.onclick=()=>openLesson(item.id);list.appendChild(b);
+  });
+  $('levelList').appendChild(list);
+ });
+}
+function renderChapters(){
+ $('chapters').innerHTML='';$('chapterCards').innerHTML='';
+ chapters.forEach((name,i)=>{
+  const b=document.createElement('button');b.className='chapter';b.textContent=(i+1)+'. '+name;b.onclick=()=>{page('course');$('search').value='';renderLevels();document.querySelectorAll('#levelList h2')[i]?.scrollIntoView({behavior:'smooth'});};
+  $('chapters').appendChild(b);
+  const card=document.createElement('button');card.className='card';
+  const h=document.createElement('h3');h.textContent=name;
+  const p=document.createElement('p');p.textContent=levels.filter(x=>x.chapter===i&&progressData.done.includes(x.id)).length+' / 15 уровней пройдено';
+  card.append(h,p);card.onclick=()=>{page('course');$('search').value='';renderLevels();document.querySelectorAll('#levelList h2')[i]?.scrollIntoView({behavior:'smooth'});};
+  $('chapterCards').appendChild(card);
+ });
+}
+function renderAchievements(){
+ const items=[['Первый шаг',progressData.done.length>=1,'Пройди первый уровень'],['Практик',progressData.done.length>=10,'Пройди 10 уровней'],['Половина пути',progressData.done.length>=75,'Пройди 75 уровней'],['Мастер PyQuest',progressData.done.length>=150,'Пройди все 150 уровней']];
+ $('achievementList').innerHTML='';
+ items.forEach(([name,ok,desc])=>{const d=document.createElement('div');d.className='card';d.innerHTML='<h3></h3><p></p><span class="badge"></span>';d.querySelector('h3').textContent=(ok?'✓ ':'◇ ')+name;d.querySelector('p').textContent=desc;d.querySelector('span').textContent=ok?'Получено':'Пока не получено';$('achievementList').appendChild(d);});
+}
+function renderReference(){
+ const refs=[['print()','Выводит данные в консоль.'],['input()','Получает строку от пользователя.'],['len()','Возвращает длину объекта.'],['range()','Создаёт последовательность чисел.'],['type()','Возвращает тип объекта.'],['append()','Добавляет элемент в список.'],['if / else','Ветвление программы.'],['for','Перебор элементов.'],['def / return','Создание и возврат из функций.'],['dict','Структура ключ — значение.']];
+ $('references').innerHTML='';
+ refs.forEach(([name,desc])=>{const d=document.createElement('div');d.className='card';const h=document.createElement('h3');h.textContent=name;const p=document.createElement('p');p.textContent=desc;d.append(h,p);$('references').appendChild(d);});
+}
+function resetProgress(){
+ if(!confirm('Точно сбросить весь прогресс PyQuest?'))return;
+ progressData={done:[],xp:0,errors:0,streak:0,attempts:0,successes:0};saveProgress();renderAchievements();renderChapters();renderStats();
+}
+function loadScript(src){
+ return new Promise((resolve,reject)=>{
+  const s=document.createElement('script');s.src=src;s.async=true;
+  s.onload=()=>resolve();s.onerror=()=>{s.remove();reject(new Error('Не удалось загрузить '+src));};
+  document.head.appendChild(s);
+ });
+}
+async function initPyodide(){
+ const label=$('loadText');
+ try{
+  label.textContent='Загружаем библиотеку Pyodide...';
+  try{await loadScript('https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js');}
+  catch(first){label.textContent='Пробуем резервный CDN...';await loadScript('https://unpkg.com/pyodide@0.27.7/pyodide.js');}
+  if(typeof loadPyodide!=='function')throw new Error('Библиотека загрузилась, но loadPyodide не найден.');
+  label.textContent='Загружаем Python runtime...';
+  pyodide=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/'});
+  label.textContent='Готово!';
+  $('loading').style.display='none';
+ }catch(error){
+  label.textContent='Не удалось загрузить Python';
+  const p=$('loading').querySelector('p');p.textContent=String(error)+' — проверь интернет, блокировщик контента или открой сайт через HTTPS.';
+  const retry=document.createElement('button');retry.className='btn primary';retry.textContent='Повторить загрузку';retry.onclick=()=>{retry.remove();p.textContent='Повторяем загрузку интерпретатора...';initPyodide();};
+  $('loading').querySelector('div').appendChild(retry);
+ }
+}
+renderChapters();renderLevels();renderStats();renderAchievements();renderReference();
+initPyodide();
 </script>
+</body>
+</html>
