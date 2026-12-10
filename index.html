@@ -460,6 +460,7 @@ chapters.forEach((chapter,c)=>{
 const $ = id => document.getElementById(id);
 let current = 1;
 let pyodide = null;
+let pyodideBase = 'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/';
 let attempts = 0;
 let successes = 0;
 let progressData = JSON.parse(localStorage.getItem('pyquest-progress') || '{"done":[],"xp":0,"errors":0,"streak":0,"attempts":0,"successes":0}');
@@ -639,10 +640,10 @@ async function initPyodide(){
  try{
   label.textContent='Загружаем библиотеку Pyodide...';
   try{await loadScript('https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js');}
-  catch(first){label.textContent='Пробуем резервный CDN...';await loadScript('https://unpkg.com/pyodide@0.27.7/pyodide.js');}
+  catch(first){label.textContent='Пробуем резервный CDN...';pyodideBase='https://unpkg.com/pyodide@0.27.7/';await loadScript(pyodideBase+'pyodide.js');}
   if(typeof loadPyodide!=='function')throw new Error('Библиотека загрузилась, но loadPyodide не найден.');
   label.textContent='Загружаем Python runtime...';
-  pyodide=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/'});
+  pyodide=await loadPyodide({indexURL:pyodideBase});
   label.textContent='Готово!';
   $('loading').style.display='none';
  }catch(error){
