@@ -131,6 +131,32 @@ h1{font-size:27px}
 .content{padding:25px 15px}
 header{padding:0 15px}
 }
+
+/* Duolingo-inspired learning path */
+.path-wrap{max-width:760px;margin:28px auto 0}
+.path-chapter{margin:28px 0 34px;padding:18px 20px;border:1px solid var(--line);border-radius:18px;background:#fbfaf7}
+.path-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.path-head h2{margin:0}
+.path-track{position:relative;display:flex;flex-direction:column;align-items:center;gap:13px;padding:6px 0 12px}
+.path-track:before{content:"";position:absolute;top:8px;bottom:18px;left:50%;width:7px;transform:translateX(-50%);background:#ece9e2;border-radius:10px}
+.path-node{position:relative;z-index:1;display:flex;align-items:center;gap:13px;width:min(100%,390px);border:0;background:transparent;text-align:left}
+.path-node:nth-child(odd){transform:translateX(-48px)}
+.path-node:nth-child(even){transform:translateX(48px)}
+.path-dot{width:58px;height:58px;flex:0 0 58px;border-radius:50%;display:grid;place-items:center;background:#e9e6df;border:4px solid #dedad1;color:#8e887d;font-size:19px;font-weight:750;box-shadow:0 4px 0 #d7d2c8}
+.path-node.unlocked .path-dot{background:#75ad75;border-color:#659c65;color:white;box-shadow:0 5px 0 #4e8650}
+.path-node.current .path-dot{background:var(--accent);border-color:#b96849;color:white;box-shadow:0 5px 0 #a85d41}
+.path-node.done .path-dot{background:#75ad75;border-color:#659c65;color:white}
+.path-node:disabled{cursor:not-allowed;opacity:.58}
+.path-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.path-copy strong{font-size:13px}
+.path-copy small{font-size:11px;color:var(--muted)}
+.path-node.current .path-copy strong{color:var(--accent)}
+.path-legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;color:var(--muted);font-size:11px;margin:12px 0}
+.path-legend span{display:flex;align-items:center;gap:6px}
+.path-legend i{width:9px;height:9px;border-radius:50%;background:#75ad75}
+.path-legend .locked{background:#d8d4cc}
+@media(max-width:520px){.path-node:nth-child(odd){transform:translateX(-28px)}.path-node:nth-child(even){transform:translateX(28px)}.path-dot{width:50px;height:50px;flex-basis:50px}.path-chapter{padding:14px 10px}}
+
 </style>
 </head>
 <body>
@@ -193,7 +219,7 @@ header{padding:0 15px}
 <section class="page" id="course">
 <div class="eyebrow">ПРОГРАММА</div>
 <h1>Все уровни</h1>
-<p class="muted">Выбирай уроки и повторяй пройденный материал.</p>
+<p class="muted">Проходи уроки по карте, открывай новые этапы и собирай XP.</p>
 <input class="search" id="search" placeholder="Поиск урока..." oninput="renderLevels()">
 <div id="levelList"></div>
 </section>
@@ -305,157 +331,8 @@ const chapters=[
 "Работа с данными","Файлы и исключения","Практические проекты"
 ];
 
-const topics=[
-[
-["Переменные","Создай переменную и выведи её значение.","x = 42\nprint(x)","Переменная x хранит число 42.","Создай переменную answer со значением 42 и выведи её.","answer = 0\nprint(answer)","42","Присвой переменной answer число 42."],
-["Типы данных","Python имеет типы int, float, str и bool.","x = 'Python'\nprint(type(x).__name__)","type() возвращает тип объекта.","Создай строку value со значением PyQuest и выведи её тип.","value = 123\nprint(type(value).__name__)","str","Используй type(value).__name__."],
-["Условия","if выполняет блок кода при истинном условии.","age = 18\nif age >= 18:\n print('adult')\nelse:\n print('child')","Python проверяет условие и выбирает ветку.","Если temperature = 24, выведи warm, иначе cool.","temperature = 24\nprint('cool')","warm","Используй if и else."],
-["Индексация","Индекс первого элемента списка равен нулю.","a = [10,20,30]\nprint(a[1])","Индекс 1 указывает на второй элемент.","Выведи второй элемент списка [5, 15, 25].","a = [5,15,25]\nprint(a[0])","15","Второй элемент имеет индекс 1."],
-["Последний элемент","Отрицательный индекс -1 обозначает последний элемент.","a = [1,2,3]\nprint(a[-1])","Отрицательные индексы считают с конца.","Выведи последний элемент списка [4, 8, 12].","a = [4,8,12]\nprint(a[0])","12","Используй индекс -1."],
-["Цикл for","for перебирает элементы последовательности.","for x in [1,2,3]:\n print(x)","Переменная x получает очередное значение.","Выведи каждое число списка [2, 4, 6], умноженное на 3.","for x in [2,4,6]:\n print(x)","6\n12\n18","Умножь x на 3."],
-["Изменение списка","Элемент можно заменить по индексу.","a = [1,2,3]\na[1] = 9\nprint(a)","Присваивание меняет значение элемента.","Замени второй элемент [5,10,15] на 99.","a = [5,10,15]\nprint(a)","[5, 99, 15]","Индекс второго элемента равен 1."],
-["Сравнения","Операторы сравнения возвращают True или False.","print(5 > 2)","Оператор > проверяет, больше ли левое значение.","Для a=7 и b=9 выведи результат проверки a < b.","a=7\nb=9\nprint(a>b)","True","Используй оператор <."],
-["Логические операторы","and требует истинности обоих условий.","age=16\nprint(age>=13 and age<18)","Условие проверяет сразу два ограничения.","Для age=16 выведи yes, если возраст от 13 до 17 включительно.","age=16\nprint('no')","yes","Используй and."],
-["Повторение","С помощью цикла можно обработать все элементы списка.","total=0\nfor x in [2,4,6]:\n total+=x\nprint(total)","Накопитель total собирает сумму.","Найди сумму чётных чисел списка [1,2,3,4,5,6].","total=0\nprint(total)","12","Проверяй остаток x % 2."]
-],
-[
-["append()","append() добавляет элемент в конец списка.","a=[1,2]\na.append(3)\nprint(a)","Список становится длиннее на один элемент.","Добавь 12 в список [3,6,9].","a=[3,6,9]\nprint(a)","[3, 6, 9, 12]","Вызови append(12)."],
-["insert()","insert(index,value) вставляет элемент по позиции.","a=['a','b']\na.insert(1,'x')\nprint(a)","Элементы после позиции сдвигаются.","Вставь новый на индекс 1 в список ['a','b','c'].","a=['a','b','c']\nprint(a)","['a', 'новый', 'b', 'c']","Используй insert()."],
-["remove()","remove() удаляет первое совпадение.","a=[4,2,4,7]\na.remove(4)\nprint(a)","Удаляется только первое совпадение.","Удали первое число 4 из списка [4,2,4,7].","a=[4,2,4,7]\nprint(a)","[2, 4, 7]","Используй remove(4)."],
-["pop()","pop() удаляет и возвращает элемент.","a=[8,5,2]\nx=a.pop()\nprint(x)","Без индекса удаляется последний элемент.","Удали последний элемент списка [8,5,2] и выведи его.","a=[8,5,2]\nprint(a)","2","Сохрани результат pop()."],
-["Замена","Индекс позволяет менять элементы.","a=[10,20,30]\na[0]=100\nprint(a)","Нулевой индекс — первый элемент.","Замени первый элемент [10,20,30] на 100.","a=[10,20,30]\nprint(a)","[100, 20, 30]","Используй a[0]=100."],
-["len()","len() возвращает количество элементов.","a=[1,2,3]\nprint(len(a))","Длина списка равна трём.","Выведи длину списка [4,8,12,16].","a=[4,8,12,16]\nprint(0)","4","Вызови len(a)."],
-["in","in проверяет наличие элемента.","print(5 in [2,5,8])","Результат — логическое значение.","Проверь, находится ли 7 в [2,5,7,9].","a=[2,5,7,9]\nprint(False)","True","Используй оператор in."],
-["count()","count() считает совпадения.","a=[2,1,2,3,2]\nprint(a.count(2))","Число 2 встречается трижды.","Посчитай количество двоек в [2,1,2,3,2].","a=[2,1,2,3,2]\nprint(0)","3","Вызови count(2)."],
-["index()","index() возвращает позицию элемента.","a=[5,9,2]\nprint(a.index(9))","Индекс числа 9 равен единице.","Найди индекс числа 9 в [5,9,2].","a=[5,9,2]\nprint(0)","1","Используй index()."],
-["sort()","sort() сортирует список на месте.","a=[7,1,5,2]\na.sort()\nprint(a)","Значения идут по возрастанию.","Отсортируй [7,1,5,2].","a=[7,1,5,2]\nprint(a)","[1, 2, 5, 7]","Вызови sort()."],
-["reverse()","reverse() меняет порядок списка.","a=[1,2,3]\na.reverse()\nprint(a)","Первый элемент становится последним.","Разверни список [1,2,3].","a=[1,2,3]\nprint(a)","[3, 2, 1]","Вызови reverse()."],
-["Срезы","Срез [start:stop] не включает правую границу.","a=[10,20,30,40,50]\nprint(a[1:3])","Будут выбраны индексы 1 и 2.","Выведи элементы с индекса 1 до 4 списка [10,20,30,40,50].","a=[10,20,30,40,50]\nprint(a[0:2])","[20, 30, 40]","Используй a[1:4]."],
-["Копирование","copy() создаёт независимую копию списка.","a=[1,2]\nb=a.copy()\nb.append(3)\nprint(a)","Исходный список не изменяется.","Скопируй [1,2], добавь 99 в копию и выведи исходный список.","a=[1,2]\nb=a\nb.append(99)\nprint(a)","[1, 2]","Используй copy()."],
-["min() и max()","min() и max() находят крайние значения.","a=[8,3,11,5]\nprint(min(a),max(a))","Получаем минимальное и максимальное число.","Выведи минимум и максимум списка [8,3,11,5].","a=[8,3,11,5]\nprint(0,0)","3 11","Используй min() и max()."],
-["Новый список","append() можно использовать внутри цикла.","a=[2,4,6]\nb=[]\nfor x in a:\n b.append(x*3)\nprint(b)","На каждой итерации добавляем результат.","Создай список из чисел [2,4,6], умноженных на 3.","a=[2,4,6]\nb=[]\nprint(b)","[6, 12, 18]","Перебери a и добавляй x*3."]
-],
-[
-["range()","range(5) создаёт числа от 0 до 4.","for n in range(5): print(n)","Последняя граница не включается.","Выведи числа от 0 до 4.","for n in range(3): print(n)","0\n1\n2\n3\n4","Используй range(5)."],
-["Начало и конец","range(start,stop) задаёт границы.","for n in range(3,8): print(n)","Начало включается, конец нет.","Выведи числа от 3 до 7.","for n in range(3,7): print(n)","3\n4\n5\n6\n7","Правая граница должна быть 8."],
-["Шаг","Третий аргумент range задаёт шаг.","for n in range(0,11,2): print(n)","Шаг 2 пропускает нечётные числа.","Выведи чётные числа от 0 до 10.","for n in range(0,10,2): print(n)","0\n2\n4\n6\n8\n10","Увеличь stop до 11."],
-["Обратный цикл","Отрицательный шаг позволяет идти назад.","for n in range(5,0,-1): print(n)","Получается обратный отсчёт.","Выведи числа от 5 до 1.","for n in range(5,1,-1): print(n)","5\n4\n3\n2\n1","Используй range(5,0,-1)."],
-["Сумма","Накопитель собирает результат цикла.","s=0\nfor n in range(1,6): s+=n\nprint(s)","Каждое число добавляется к сумме.","Найди сумму чисел от 1 до 5.","s=0\nprint(s)","15","Добавляй n к s."],
-["break","break останавливает цикл.","for n in range(10):\n if n==3: break\n print(n)","При достижении 3 цикл заканчивается.","Выведи 0,1,2, остановив цикл на 3.","for n in range(10): print(n)","0\n1\n2","Используй if n == 3 и break."],
-["continue","continue пропускает итерацию.","for n in range(5):\n if n==2: continue\n print(n)","Число 2 не будет напечатано.","Выведи числа от 0 до 4, пропустив 2.","for n in range(5): print(n)","0\n1\n3\n4","Добавь continue."],
-["Вложенные циклы","Один цикл может находиться внутри другого.","for x in range(2):\n for y in range(2): print(x,y)","Внутренний цикл выполняется для каждой итерации внешнего.","Выведи все пары для двух строк и трёх столбцов.","for x in range(2):\n for y in range(2): print(x,y)","0 0\n0 1\n0 2\n1 0\n1 1\n1 2","Внутренний range должен быть 3."],
-["Счётчик","Счётчик увеличивается при выполнении условия.","c=0\nfor x in [2,8,11,4,9]:\n if x>5: c+=1\nprint(c)","Считаем числа больше пяти.","Посчитай числа больше 5 в [2,8,11,4,9].","c=0\nprint(c)","3","Увеличивай c при x > 5."],
-["enumerate()","enumerate() даёт индекс и значение.","for i,x in enumerate(['A','B']): print(i,x)","Индекс и элемент доступны одновременно.","Выведи индекс и имя для Ани, Бори и Веры.","for x in ['Аня','Боря','Вера']: print(x)","0 Аня\n1 Боря\n2 Вера","Используй enumerate()."]
-],
-[
-["Фильтрация","Отбирай значения по условию.","a=[3,8,2,9]\nb=[]\nfor x in a:\n if x>5: b.append(x)\nprint(b)","В новый список попадают подходящие значения.","Оставь числа больше 5 из [3,8,2,9].","a=[3,8,2,9]\nprint(a)","[8, 9]","Создай пустой список и используй if."],
-["Подсчёт чётных","Остаток % помогает определить чётность.","a=[4,7,10,3]\nc=0\nfor x in a:\n if x%2==0: c+=1\nprint(c)","Чётное число делится на два без остатка.","Посчитай чётные числа в [4,7,10,3].","a=[4,7,10,3]\nprint(0)","2","Проверяй x % 2 == 0."],
-["Максимум","Сравнивай каждый элемент с текущим максимумом.","a=[6,2,11,4]\nbest=a[0]\nfor x in a:\n if x>best: best=x\nprint(best)","Обновляем максимум, когда найдено большее число.","Найди максимум списка [6,2,11,4].","a=[6,2,11,4]\nprint(0)","11","Используй best и сравнение."],
-["Сумма списка","Накопитель складывает все значения.","a=[5,10,15]\ns=0\nfor x in a: s+=x\nprint(s)","Суммируем элементы по очереди.","Найди сумму [5,10,15].","a=[5,10,15]\nprint(0)","30","Создай s=0."],
-["Преобразование","Создай список результатов обработки.","a=[1,3,5]\nb=[]\nfor x in a: b.append(x*x)\nprint(b)","Каждое число возводится в квадрат.","Создай список квадратов [1,3,5].","a=[1,3,5]\nb=[]\nprint(b)","[1, 9, 25]","Добавляй x*x."]
-],
-[
-["Индексы строк","Строка — последовательность символов.","word='python'\nprint(word[0])","Первый символ имеет индекс 0.","Выведи первый и последний символ слова python через две строки.","word='python'\nprint(word[0])","p\no","Используй word[0] и word[-1]."],
-["Срезы строк","Срез выбирает часть строки.","word='programming'\nprint(word[:7])","Правая граница не включается.","Выведи первые семь букв programming.","word='programming'\nprint(word[:5])","program","Используй word[:7]."],
-["lower и upper","Методы меняют регистр строки.","s='PyThOn'\nprint(s.lower())","lower() переводит в нижний регистр.","Выведи PYTHON заглавными буквами.","s='python'\nprint(s)","PYTHON","Вызови upper()."],
-["strip","strip() убирает пробелы по краям.","s='  hello  '\nprint(s.strip())","Внутренние пробелы не затрагиваются.","Удали пробелы вокруг строки '  PyQuest  '.","s='  PyQuest  '\nprint(s)","PyQuest","Используй strip()."],
-["split","split() разделяет строку на список.","s='кот пёс лис'\nprint(s.split())","По умолчанию разделитель — пробел.","Раздели строку 'red blue green' и выведи список.","s='red blue green'\nprint(s)","['red', 'blue', 'green']","Вызови split()."],
-["join","join() соединяет элементы строк.","a=['я','учу','Python']\nprint('-'.join(a))","Строка слева становится разделителем.","Объедини ['a','b','c'] через запятую.","a=['a','b','c']\nprint(''.join(a))","a,b,c","Используй ','.join(a)."],
-["replace","replace() заменяет текст.","s='кот и кот'\nprint(s.replace('кот','пёс'))","Все совпадения заменяются.","Замени все cat на dog в строке 'cat cat'.","s='cat cat'\nprint(s)","dog dog","Используй replace()."],
-["find","find() возвращает индекс совпадения.","s='banana'\nprint(s.find('na'))","Первое совпадение начинается с индекса 2.","Найди индекс фрагмента 'na' в banana.","s='banana'\nprint(0)","2","Используй find()."],
-["startswith","Проверяет начало строки.","print('report.pdf'.startswith('report'))","Возвращает True или False.","Проверь, начинается ли PythonCode со слова Python.","print(False)","True","Используй startswith()."],
-["f-строки","Вставляют переменные в текст.","name='Мира'\nprint(f'Привет, {name}')","Выражение в фигурных скобках вычисляется.","Выведи 'Лев: 42' через f-строку.","name='Лев'\nscore=42\nprint(name)","Лев: 42","Используй f\"{name}: {score}\"."]
-],
-[
-["def","def создаёт функцию.","def hello():\n print('Привет')\nhello()","Функция выполняется при вызове.","Создай функцию greet(), которая выводит Hello.","def greet():\n pass\ngreet()","Hello","Добавь print внутри функции."],
-["Параметры","Параметр принимает данные.","def greet(name):\n print('Привет',name)\ngreet('Лев')","name получает аргумент.","Создай greet(name), выводящую Привет и имя Лев.","def greet(name):\n pass\ngreet('Лев')","Привет Лев","Используй параметр name."],
-["return","return возвращает результат.","def double(n): return n*2\nprint(double(5))","Функция возвращает значение вызывающему коду.","Напиши функцию double, возвращающую удвоенное число 5.","def double(n): return n\nprint(double(5))","10","Используй return n*2."],
-["Два аргумента","Функция может иметь несколько параметров.","def add(a,b): return a+b\nprint(add(3,4))","Аргументы передаются по порядку.","Создай функцию multiply(a,b) и выведи результат 4*5.","def multiply(a,b): return a+b\nprint(multiply(4,5))","20","Используй умножение."],
-["Значения по умолчанию","Параметр может иметь значение по умолчанию.","def greet(name='друг'):\n return 'Привет '+name\nprint(greet())","Аргумент необязательно передавать.","Создай greet() с именем по умолчанию Мир.","def greet(name): return name\nprint(greet('Мир'))","Привет Мир","Задай name='Мир' и верни приветствие."],
-["Локальные переменные","Переменная внутри функции локальная.","def calc():\n result=24\n return result\nprint(calc())","result существует внутри функции.","Создай функцию, возвращающую 8*3.","def calc(): return 0\nprint(calc())","24","Вычисли выражение внутри функции."],
-["Docstring","Строка документации описывает функцию.","def square(n):\n 'Квадрат числа'\n return n*n\nprint(square(4))","Docstring располагается первой строкой функции.","Создай square() с описанием и верни квадрат 6.","def square(n): return n\nprint(square(6))","36","Верни n*n."],
-["Список в функции","Функция может получать список.","def first(items): return items[0]\nprint(first([5,9]))","Список передаётся как аргумент.","Напиши функцию last(), возвращающую последний элемент.","def last(items): return items[0]\nprint(last([5,9]))","9","Используй индекс -1."],
-["Рекурсия","Функция может вызывать сама себя.","def down(n):\n if n==0:return\n print(n)\n down(n-1)\ndown(3)","Нужен базовый случай остановки.","Напиши рекурсивный отсчёт от 3 до 1.","def down(n): print(n)\ndown(3)","3\n2\n1","Добавь базовый случай и вызов down(n-1)."],
-["lambda","lambda создаёт короткую функцию.","a=['pear','fig','banana']\na.sort(key=lambda x:len(x))\nprint(a)","Сортируем строки по длине.","Отсортируй ['pear','fig','banana'] по длине.","a=['pear','fig','banana']\nprint(a)","['fig', 'pear', 'banana']","Используй key=lambda x: len(x)."]
-],
-[
-["Словари","Словарь хранит пары ключ:значение.","p={'name':'Мира','age':15}\nprint(p['name'])","Доступ выполняется по ключу.","Создай словарь person с name Лев и выведи name.","p={'name':'Лев'}\nprint(p['name'])","Лев","Используй ключ name."],
-["Новый ключ","Присваивание создаёт новую пару.","p={'level':2}\np['xp']=50\nprint(p)","Ключ xp добавляется.","Добавь xp=50 в словарь {'level':2}.","p={'level':2}\nprint(p)","{'level': 2, 'xp': 50}","Присвой p['xp']=50."],
-["get","get() возвращает значение или запасной вариант.","p={'Anna':8}\nprint(p.get('Lev',0))","Если ключа нет, вернётся 0.","Получить score пользователя Lev или 0.","p={'Anna':8}\nprint(p.get('Lev'))","0","Используй get('Lev',0)."],
-["keys и values","keys() возвращает ключи, values() — значения.","p={'a':1,'b':2}\nprint(list(p.values()))","list() превращает результат в список.","Выведи значения словаря {'a':1,'b':2}.","p={'a':1,'b':2}\nprint(list(p.keys()))","[1, 2]","Используй values()."],
-["items","items() возвращает пары ключ-значение.","p={'tea':3,'coffee':5}\nfor k,v in p.items(): print(k,v)","Можно распаковать каждую пару.","Выведи пары словаря {'a':1,'b':2} по одной строке.","p={'a':1,'b':2}\nprint(p)","a 1\nb 2","Используй items()."],
-["pop ключа","pop() удаляет ключ и возвращает его значение.","p={'name':'Ира','age':17}\nx=p.pop('age')\nprint(x)","Удалённое значение сохраняется.","Удали age из словаря и выведи его.","p={'age':17}\nprint(p)","17","Сохрани результат pop()."],
-["Вложенные словари","Словарь может хранить другой словарь.","u={'anna':{'score':9}}\nprint(u['anna']['score'])","Сначала выбираем внутренний словарь.","Выведи score из вложенного словаря.","u={'user':{'score':12}}\nprint(u['user'])","12","Используй два ключа."],
-["set","Множество хранит уникальные значения.","a={1,2,2,3}\nprint(len(a))","Повторения удаляются.","Создай множество из [1,2,2,3] и выведи его длину.","a=[1,2,2,3]\nprint(len(a))","3","Используй set()."],
-["Пересечение","Оператор & находит общие элементы.","a={1,2,3}; b={3,4}\nprint(a&b)","Общий элемент — 3.","Найди пересечение {1,2,3} и {3,4}.","a={1,2,3};b={3,4}\nprint(a)","{3}","Используй оператор &."],
-["Счётчик словаря","Словарь удобно применять для подсчёта.","s='aba'; c={}\nfor x in s:c[x]=c.get(x,0)+1\nprint(c['a'])","Для нового символа начинаем с нуля.","Посчитай символ a в строке ababa.","s='ababa'\nprint(0)","3","Используй get(x,0)+1."]
-],
-[
-["Вложенные списки","Список может содержать другие списки.","a=[[1,2],[3,4]]\nprint(a[1][0])","Сначала выбирается строка, потом столбец.","Выведи элемент 4 из [[1,2],[3,4]].","a=[[1,2],[3,4]]\nprint(a[0][0])","4","Используй a[1][1]."],
-["Обход таблицы","Два цикла обходят вложенные списки.","a=[[1,2],[3,4]]\nfor row in a:\n for x in row: print(x)","Внешний цикл выбирает строку.","Выведи все числа таблицы [[1,2],[3,4]].","a=[[1,2],[3,4]]\nprint(a)","1\n2\n3\n4","Добавь внутренний цикл."],
-["Сумма матрицы","Можно сложить все элементы вложенного списка.","a=[[2,3],[4,1]]\ns=0\nfor row in a:\n for x in row:s+=x\nprint(s)","Каждый элемент прибавляется к накопителю.","Найди сумму [[2,3],[4,1]].","a=[[2,3],[4,1]]\nprint(0)","10","Используй два цикла."],
-["Сортировка записей","Список словарей можно сортировать по ключу.","p=[{'name':'Ира','age':20},{'name':'Лев','age':15}]\np.sort(key=lambda x:x['age'])\nprint(p[0]['name'])","key определяет критерий сортировки.","Найди имя самого младшего в списке из примера.","p=[{'name':'Ира','age':20},{'name':'Лев','age':15}]\nprint(p[0]['name'])","Лев","Отсортируй по age."],
-["Разделение данных","Распределяй элементы по группам.","a=[1,2,3,4]\neven=[];odd=[]\nfor x in a:\n if x%2==0:even.append(x)\n else:odd.append(x)\nprint(even,odd)","Условие выбирает группу.","Раздели [1,2,3,4] на чётные и нечётные.","a=[1,2,3,4]\nprint(a)","[2, 4] [1, 3]","Создай два списка."]
-],
-[
-["Чтение файла","open() открывает файл для чтения.","with open('notes.txt') as f:\n text=f.read()\nprint(text)","with закрывает файл автоматически.","Создай файл data.txt, запиши в него hello, затем прочитай его и выведи.","with open('data.txt','w') as f:f.write('hello')\nwith open('data.txt') as f:print(f.read())","hello","Используй режимы w и r."],
-["Строки файла","readlines() возвращает список строк.","with open('data.txt') as f:\n lines=f.readlines()\nprint(len(lines))","Каждая строка становится элементом списка.","Создай файл из двух строк и выведи число строк.","with open('data.txt','w') as f:f.write('a\\nb\\n')\nwith open('data.txt') as f:print(len(f.readlines()))","2","Используй readlines()."],
-["Запись","Режим w перезаписывает файл.","with open('result.txt','w') as f:\n f.write('Готово')\nprint('OK')","write() записывает строку.","Запиши текст Python в файл и выведи OK.","with open('result.txt','w') as f:f.write('Python')\nprint('OK')","OK","Используй write()."],
-["Добавление","Режим a добавляет в конец файла.","with open('log.txt','a') as f:\n f.write('новая запись\\n')","Существующее содержимое сохраняется.","Запиши две строки через режим a и выведи OK.","with open('log.txt','w') as f:f.write('one\\n')\nwith open('log.txt','a') as f:f.write('two\\n')\nprint('OK')","OK","Используй режим a."],
-["try/except","Исключение можно перехватить.","try:\n int('abc')\nexcept ValueError:\n print('Ошибка')","При ошибке выполняется except.","Обработай ValueError при int('abc') и выведи Ошибка.","try:\n int('abc')\nexcept ValueError:\n print('Ошибка')","Ошибка","Используй try и except ValueError."],
-["Деление на ноль","ZeroDivisionError возникает при делении на ноль.","try:\n print(10/0)\nexcept ZeroDivisionError:\n print('Нельзя')","Исключение не прерывает программу, если обработано.","Обработай деление 10 на 0 и выведи Нельзя.","try:\n print(10/0)\nexcept ZeroDivisionError:\n print('Нельзя')","Нельзя","Лови ZeroDivisionError."],
-["finally","finally выполняется в конце.","try: print('Работаем')\nfinally: print('Завершено')","Блок выполняется даже при ошибке.","Выведи Start в try и End в finally.","try: print('Start')\nfinally: print('End')","Start\nEnd","Добавь finally."],
-["Pathlib","Path помогает работать с путями.","from pathlib import Path\np=Path('notes.txt')\nprint(p.name)","name возвращает имя файла.","Создай Path для report.txt и выведи имя.","from pathlib import Path\np=Path('report.txt')\nprint(p.name)","report.txt","Используй p.name."],
-["JSON","json преобразует Python-данные в JSON.","import json\na={'score':12}\ns=json.dumps(a)\nprint(json.loads(s)['score'])","dumps сериализует, loads восстанавливает.","Преобразуй словарь {'score':42} в JSON и обратно, выведи score.","import json\na={'score':42}\ns=json.dumps(a)\nprint(json.loads(s)['score'])","42","Используй dumps и loads."],
-["Безопасный ввод","Проверяй данные при преобразовании.","raw='24'\ntry:\n age=int(raw)\n print(age+1)\nexcept ValueError:\n print('Ошибка')","Преобразование может вызвать ValueError.","Безопасно преобразуй строку '24' в число и выведи 25.","raw='24'\ntry:\n print(int(raw)+1)\nexcept ValueError:\n print('Ошибка')","25","Помести int() в try."]
-],
-[
-["Калькулятор","Функция может выполнять математическое действие.","def add(a,b):return a+b\nprint(add(12,8))","Логику калькулятора удобно хранить в функции.","Создай функцию add(a,b), возвращающую сумму 12 и 8.","def add(a,b):return a-b\nprint(add(12,8))","20","Используй +."],
-["Операции калькулятора","Условия выбирают математическую операцию.","def calc(a,op,b):\n if op=='+':return a+b\n if op=='-':return a-b\nprint(calc(9,'-',4))","Сравниваем строку операции.","Реализуй вычитание для calc(9,'-',4).","def calc(a,op,b):return a+b\nprint(calc(9,'-',4))","5","Добавь ветку для '-'."],
-["Викторина","Словарь хранит вопросы и ответы.","answers={'2+2':'4','3*3':'9'}\nscore=0\nfor q,a in answers.items():\n if a in ['4','9']:score+=1\nprint(score)","Счётчик увеличивается за правильный ответ.","Посчитай два правильных ответа в словаре из примера.","answers={'2+2':'4','3*3':'9'}\nprint(len(answers))","2","Используй цикл и счётчик."],
-["Список задач","Список хранит задачи.","tasks=['учиться','отдыхать']\ntasks.append('повторить')\nprint(len(tasks))","Добавление нового дела меняет длину списка.","Добавь задачу кодить в список из двух элементов и выведи длину.","tasks=['учиться','отдыхать']\nprint(len(tasks))","3","Вызови append()."],
-["Анализ текста","split() и len() помогают считать слова.","text='python учить интересно'\nprint(len(text.split()))","Сначала разделяем текст на слова.","Посчитай слова в строке 'я люблю писать Python'.","text='я люблю писать Python'\nprint(len(text))","4","Используй split() и len()."],
-["Мини-игра","Условия помогают считать очки.","points=[10,0,5,10]\ntotal=0\nfor p in points:\n if p>0:total+=p\nprint(total)","Суммируем только положительные очки.","Найди сумму положительных значений [10,0,5,10].","points=[10,0,5,10]\nprint(0)","25","Используй if p > 0."],
-["Корзина","Словарь хранит товар и цену.","cart={'хлеб':40,'молоко':70}\ntotal=0\nfor price in cart.values():total+=price\nprint(total)","Перебираем цены.","Найди общую стоимость корзины из примера.","cart={'хлеб':40,'молоко':70}\nprint(0)","110","Используй values()."],
-["Оценки","Среднее — сумма, делённая на количество.","marks=[4,5,3,5]\nprint(sum(marks)/len(marks))","sum() складывает значения.","Найди среднее оценок [4,5,3,5].","marks=[4,5,3,5]\nprint(0)","4.25","Используй sum и len."],
-["Уникальные слова","set() удаляет повторения.","words='кот пёс кот птица'.split()\nprint(len(set(words)))","Множество хранит только уникальные элементы.","Посчитай уникальные слова в 'кот пёс кот птица'.","words='кот пёс кот птица'.split()\nprint(len(words))","3","Используй set()."],
-["Финальный алгоритм","Объедини функции, циклы и условия.","def summarize(nums):\n result=[]\n for n in nums:\n  if n>0:result.append(n)\n return sum(result)\nprint(summarize([3,-2,5]))","Функция фильтрует числа и возвращает сумму.","Создай summarize(), суммирующую положительные числа [3,-2,5].","def summarize(nums):return 0\nprint(summarize([3,-2,5]))","8","Добавляй положительные значения в список."]
-]
-];
+let levels=[];
 
-const levels=[];
-let id=1;
-chapters.forEach((chapter,c)=>{
- topics[c].forEach((t,j)=>{
-  levels.push({
-   id,title:t[0],chapter:c,explain:t[1],
-   example:t[2],walk:t[3],task:t[4],
-   starter:t[5],expected:t[6],hint:t[7]
-  });
-  id++;
- });
- // Каждый раздел содержит 15 уровней.
- // Дополнительные уровни строятся как самостоятельная практика
- // на сочетании изученных конструкций.
- for(let j=10;j<15;j++){
-  const base=topics[c][j%topics[c].length];
-  const variants=[
-   ["Практическая задача","Напиши программу, используя изученную конструкцию.","print('Python')","Выведи строку Python.","Создай программу, которая выводит PyQuest.","print('')","PyQuest","Используй print()."],
-   ["Найди и исправь ошибку","Проверь пример и исправь его так, чтобы он вывел нужный результат.","value = 10\nprint(value)","Обрати внимание на имя переменной.","Выведи число 100 в результате программы.","value=10\nprint(value)","100","Измени значение переменной."],
-   ["Допиши алгоритм","Добавь недостающую логику.","numbers=[1,2,3]\nprint(numbers)","Применяй методы и конструкции главы.","Выведи длину списка [1,2,3,4,5].","numbers=[1,2,3,4,5]\nprint(0)","5","Используй len()."],
-   ["Проверь результат","Напиши код, который создаёт заданный результат.","result = 2 + 2\nprint(result)","Сначала вычисли значение.","Выведи результат умножения 7 на 6.","print(7+6)","42","Используй умножение."],
-   ["Алгоритмическая практика","Применяй тему главы самостоятельно.","x=5\nprint(x)","Раздели задачу на маленькие шаги.","Создай переменную result со значением 25 и выведи её.","result=0\nprint(result)","25","Присвой result значение 25."]
-  ];
-  const v=variants[j-10];
-  levels.push({
-   id,title:v[0]+" · "+(j-9),chapter:c,
- 
-  explain:v[1],example:v[2],walk:v[3],
-  task:v[4],starter:v[5],expected:v[6],hint:v[7]
-  });
- }
-});
- 
 // ---------- PyQuest application ----------
 const $ = id => document.getElementById(id);
 let current = 1;
@@ -587,20 +464,35 @@ function renderStats(){
 }
 function renderLevels(){
  const query=($('search')?.value||'').toLowerCase();
- $('levelList').innerHTML='';
+ const root=$('levelList');root.innerHTML='';
+ const firstOpen=nextLevel();
  chapters.forEach((name,c)=>{
   const items=levels.filter(x=>x.chapter===c && (x.title+' '+x.task).toLowerCase().includes(query));
   if(!items.length)return;
-  const heading=document.createElement('h2');heading.textContent=name;$('levelList').appendChild(heading);
-  const list=document.createElement('div');list.className='list';
+  const done=items.filter(x=>progressData.done.includes(x.id)).length;
+  const section=document.createElement('section');section.className='path-chapter';
+  const head=document.createElement('div');head.className='path-head';
+  const h=document.createElement('h2');h.textContent=(c+1)+'. '+name;
+  const count=document.createElement('span');count.className='badge';count.textContent=done+' / '+items.length;
+  head.append(h,count);section.appendChild(head);
+  const track=document.createElement('div');track.className='path-track';
   items.forEach(item=>{
-   const b=document.createElement('button');b.className='level';
-   const title=document.createElement('span');title.textContent=item.id+'. '+item.title;
-   const status=document.createElement('span');status.className='badge'+(progressData.done.includes(item.id)?' done':'');status.textContent=progressData.done.includes(item.id)?'Пройдено':'Открыть →';
-   b.append(title,status);b.onclick=()=>openLesson(item.id);list.appendChild(b);
+   const isDone=progressData.done.includes(item.id);
+   const unlocked=item.id===1 || progressData.done.includes(item.id-1);
+   const isCurrent=item.id===firstOpen && !isDone;
+   const button=document.createElement('button');
+   button.className='path-node '+(isDone?'done ':'')+(unlocked?'unlocked ':'')+(isCurrent?'current':'');
+   button.disabled=!unlocked;
+   const dot=document.createElement('span');dot.className='path-dot';dot.textContent=isDone?'✓':(unlocked?'★':'🔒');
+   const copy=document.createElement('span');copy.className='path-copy';
+   const title=document.createElement('strong');title.textContent=item.id+'. '+item.title;
+   const sub=document.createElement('small');sub.textContent=isDone?'Урок пройден · +10 XP':(unlocked?'Нажми, чтобы начать':'Сначала пройди предыдущий урок');
+   copy.append(title,sub);button.append(dot,copy);
+   button.onclick=()=>openLesson(item.id);track.appendChild(button);
   });
-  $('levelList').appendChild(list);
+  section.append(head,track);root.appendChild(section);
  });
+ if(!root.children.length)root.textContent='Ничего не найдено.';
 }
 function renderChapters(){
  $('chapters').innerHTML='';$('chapterCards').innerHTML='';
@@ -653,8 +545,20 @@ async function initPyodide(){
   $('loading').querySelector('div').appendChild(retry);
  }
 }
-renderChapters();renderLevels();renderStats();renderAchievements();renderReference();
-initPyodide();
+async function bootCourse(){
+ try{
+  const response=await fetch('./levels.json');
+  if(!response.ok)throw new Error('Не удалось загрузить levels.json: HTTP '+response.status);
+  levels=await response.json();
+  if(!Array.isArray(levels)||levels.length!==150)throw new Error('В levels.json должно быть ровно 150 уровней.');
+  renderChapters();renderLevels();renderStats();renderAchievements();renderReference();
+  initPyodide();
+ }catch(error){
+  $('loading').querySelector('#loadText').textContent='Не удалось загрузить программу курса';
+  $('loading').querySelector('p').textContent=String(error)+' — проверь, что levels.json опубликован рядом с index.html.';
+ }
+}
+bootCourse();
 </script>
 </body>
 </html>
