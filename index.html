@@ -501,7 +501,7 @@ function renderChapters(){
   $('chapters').appendChild(b);
   const card=document.createElement('button');card.className='card';
   const h=document.createElement('h3');h.textContent=name;
-  const p=document.createElement('p');p.textContent=levels.filter(x=>x.chapter===i&&progressData.done.includes(x.id)).length+' / 15 уровней пройдено';
+  const p=document.createElement('p');p.textContent=levels.filter(x=>x.chapter===i&&progressData.done.includes(x.id)).length+' / '+levels.filter(x=>x.chapter===i).length+' уровней пройдено';
   card.append(h,p);card.onclick=()=>{page('course');$('search').value='';renderLevels();document.querySelectorAll('#levelList h2')[i]?.scrollIntoView({behavior:'smooth'});};
   $('chapterCards').appendChild(card);
  });
