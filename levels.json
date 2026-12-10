@@ -1738,5 +1738,65 @@
     "starter": "result=0\nprint(result)",
     "expected": "25",
     "hint": "Присвой result значение 25."
+  },
+  {
+    "id": 146,
+    "title": "Проект: список покупок",
+    "chapter": 9,
+    "explain": "Собери небольшой список покупок и обработай его циклом.",
+    "example": "items=['хлеб','молоко']\nitems.append('яблоки')\nfor item in items:\n print(item)",
+    "walk": "Сначала создай список, затем добавь элемент и перебери список.",
+    "task": "Создай список из трёх покупок, добавь «чай» и выведи каждый элемент с новой строки.",
+    "starter": "items=['хлеб','молоко','сыр']\n# Добавь чай и выведи все покупки",
+    "expected": "хлеб\nмолоко\nсыр\nчай",
+    "hint": "Используй append(), затем цикл for."
+  },
+  {
+    "id": 147,
+    "title": "Проект: сумма чисел",
+    "chapter": 9,
+    "explain": "Цикл и накопитель позволяют посчитать сумму значений.",
+    "example": "numbers=[3,5,7]\ntotal=0\nfor n in numbers:\n total+=n\nprint(total)",
+    "walk": "Начни с total = 0 и прибавляй каждое число.",
+    "task": "Найди сумму чисел [4, 8, 12, 16].",
+    "starter": "numbers=[4,8,12,16]\ntotal=0\n# Посчитай сумму\nprint(total)",
+    "expected": "40",
+    "hint": "Перебери список циклом for."
+  },
+  {
+    "id": 148,
+    "title": "Проект: фильтр оценок",
+    "chapter": 9,
+    "explain": "Условия внутри цикла помогают выбирать нужные значения.",
+    "example": "marks=[3,5,4,2,5]\nfor mark in marks:\n if mark>=4:\n  print(mark)",
+    "walk": "Проверяй каждую оценку условием if.",
+    "task": "Выведи только оценки 4 и выше из списка [3,5,4,2,5].",
+    "starter": "marks=[3,5,4,2,5]\n# Выведи оценки от 4 и выше",
+    "expected": "5\n4\n5",
+    "hint": "Условие: mark >= 4."
+  },
+  {
+    "id": 149,
+    "title": "Проект: функция приветствия",
+    "chapter": 9,
+    "explain": "Функция позволяет переиспользовать один и тот же код.",
+    "example": "def greet(name):\n print('Привет,',name)\ngreet('Мир')",
+    "walk": "Создай функцию с параметром и вызови её.",
+    "task": "Напиши greet(name), которая выводит «Привет, » и имя. Вызови её для PyQuest.",
+    "starter": "def greet(name):\n pass\ngreet('PyQuest')",
+    "expected": "Привет, PyQuest",
+    "hint": "Внутри функции используй print()."
+  },
+  {
+    "id": 150,
+    "title": "Финальный челлендж",
+    "chapter": 9,
+    "explain": "Объедини список, цикл, условие и функцию в одной задаче.",
+    "example": "def positive_sum(nums):\n total=0\n for n in nums:\n  if n>0: total+=n\n return total\nprint(positive_sum([2,-1,5]))",
+    "walk": "Функция проходит по списку, выбирает положительные числа и суммирует их.",
+    "task": "Создай positive_sum(nums), которая возвращает сумму положительных чисел. Проверь на [4,-3,6,0,2].",
+    "starter": "def positive_sum(nums):\n return 0\nprint(positive_sum([4,-3,6,0,2]))",
+    "expected": "12",
+    "hint": "Используй for, if и накопитель total."
   }
 ]
